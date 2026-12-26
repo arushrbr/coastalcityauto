@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Coastal City Auto</title>
+<meta name="claude:search" content="Coastal City is a playable 3D open-world city game in the browser. The player walks, drives, sails and flies around a coastal city with skyscrapers, shops, two airports, a military base, a race track, islands and a mountain road, with a house of your own, a character creator with clothes shops, a map with purple route guidance, a six-star wanted level, changing weather, toy blasters, collapsing buildings and eight missions. Bright, sunny, low-poly look, similar in genre to open-world city sandbox games.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.8.3/build/index.module.js"}}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css"></head>
+<body class="title">
+<canvas id="c" tabindex="0" aria-label="Coastal City game view"></canvas>
+<div id="hud">
+  <div id="tr"><div id="stars" role="img"><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="cash">$0</div><div id="gun"></div></div>
+  <div id="mis" hidden><b id="mname"></b> <span id="mtime"></span><div><span id="mprog"></span><svg id="arrow" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2l8 18-8-5-8 5z" fill="currentColor"/></svg><span id="mdist"></span></div></div>
+  <div id="msg" role="status"><b id="m1"></b><span id="m2"></span></div><div id="warn" hidden></div><div id="aim"></div><div id="tip" hidden></div>
+  <div id="bl"><div id="mapbox"><div id="way" hidden><b id="wname"></b><span id="wdist"></span></div><canvas id="map"></canvas><div id="eb"><div><div id="energy"></div></div><div id="cbar" hidden><div id="cond"></div></div></div></div></div>
+  <div id="br"><div id="speed" hidden><b id="kmh">0</b> km/h</div><div id="ride"></div><div id="dist"></div><div id="street"></div></div>
+  <button id="menu" aria-label="Pause and open menu"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M7 4h4v16H7zM13 4h4v16h-4z" fill="currentColor"/></svg></button>
+  <div id="stick"><div id="knob"></div></div>
+  <div id="pads"><button data-k="KeyW" class="fly">Speed</button><button data-k="KeyS" class="fly">Brake</button><button data-k="KeyC" class="fly">Down</button><button data-k="ShiftLeft">Boost</button><button data-k="Space"><span class="jl"></span></button><button data-k="gun">Swap</button><button data-k="ride">Ride</button><button data-k="fire" class="big">Fire</button></div>
+</div>
+<div id="fade"></div>
+<main id="ui">
+  <h1>Coastal City</h1>
+  <div id="load"><div class="track"><div id="bar"></div></div><p id="stat">Getting ready</p></div>
+  <div id="home">
+    <button id="play">Play</button><button id="me">Character and wardrobe</button>
+    <nav aria-label="Menu"><button data-tab="home">Controls</button><button data-tab="missions">Missions</button><button data-tab="travel">Travel</button><button data-tab="settings">Settings</button></nav>
+    <section class="panel" id="p-home">
+      <dl class="keys"><dt>W A S D</dt><dd>Move and steer</dd><dt>Mouse</dt><dd>Look and aim</dd><dt>Click</dt><dd>Fire blaster</dd><dt>1 to 4</dt><dd>Switch blaster</dd><dt>F</dt><dd>Get in or out, shop, use things at home</dd><dt>Space</dt><dd>Jump, handbrake, climb</dd><dt>C</dt><dd>Descend when flying</dd><dt>Shift</dt><dd>Run or boost</dd><dt>M</dt><dd>Map and route</dd><dt>J</dt><dd>Missions</dd><dt>T</dt><dd>Travel</dd><dt>B</dt><dd>Look back</dd><dt>V</dt><dd>First person</dd><dt>R</dt><dd>Go home</dd><dt>Esc</dt><dd>Pause</dd></dl>
+      <p class="tkeys">Left thumb moves and steers. Drag anywhere else to look around. Stand next to a car, boat or plane and tap Ride. In a plane, pull the stick down to climb. Tap the small map to choose where to go.</p>
+    </section>
+    <section class="panel" id="p-missions" hidden><div id="mlist"></div></section>
+    <section class="panel" id="p-travel" hidden><div id="tlist"></div></section>
+    <section class="panel" id="p-settings" hidden>
+      <div class="set"><span id="gl">Graphics</span><div class="seg" role="group" aria-labelledby="gl"><button data-q="low">Low</button><button data-q="medium">Medium</button><button data-q="high">High</button></div></div>
+      <label class="set"><span>Weather</span><select id="wx"><option value="auto">Changes by itself</option><option value="clear">Clear</option><option value="cloudy">Cloudy</option><option value="rain">Rain</option><option value="storm">Thunderstorm</option><option value="fog">Fog</option><option value="snow">Snow</option></select></label>
+      <label class="set"><span>Sound</span><input type="checkbox" id="snd"></label><label class="set"><span>Look speed</span><input type="range" id="sens" min=".3" max="2.5" step=".1"></label>
+      <div class="set"><span>Full screen</span><button id="full" class="mini">Switch</button></div><div class="set"><span>Rebuild fallen buildings and reset vehicles</span><button id="fix" class="mini">Rebuild city</button></div>
+    </section>
+  </div>
+</main>
+<section id="closet" aria-label="Character and clothes"><header><h2 id="cl-title">Your character</h2><span id="cl-cash"></span></header><div id="cl-tabs" class="tabs"></div><div id="cl-items"></div><footer><p id="cl-note"></p><div><button id="cl-buy" hidden></button><button id="cl-done">Done</button></div></footer></section>
+<div id="cl-turn"><button id="cl-l" aria-label="Turn left">&#8630;</button><button id="cl-r" aria-label="Turn right">&#8631;</button></div>
+<section id="mapui" aria-label="City map"><canvas id="bigmap"></canvas><div id="m-side"><header><h2>Map</h2><button id="m-close">Back to game</button></header><div id="m-card" hidden><b id="m-name"></b><span id="m-dist"></span><div><button id="m-go">Follow route</button><button id="m-start" hidden>Start mission</button><button id="m-clear">Clear</button></div></div><p>Pick a place, or click anywhere on the map. Follow the purple line.</p><div id="m-list"></div></div><div id="m-zoom"><button id="m-in" aria-label="Zoom in">+</button><button id="m-out" aria-label="Zoom out">&minus;</button><button id="m-me" aria-label="Centre on me"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2l7 19-7-5-7 5z" fill="currentColor"/></svg></button></div></section>
+<script type="module" src="main.js"></script>
+</body></html>
