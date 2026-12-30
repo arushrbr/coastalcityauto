@@ -12,15 +12,19 @@ concurrency:
   cancel-in-progress: true
 jobs:
   publish:
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.d.outputs.page_url }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04-arm, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    environment: github-pages
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
+          name: site-${{ matrix.os }}
           path: .
-      - id: d
-        uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@v4
+        with:
+          artifact_name: site-${{ matrix.os }}
